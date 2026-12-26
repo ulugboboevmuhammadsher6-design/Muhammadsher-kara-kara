@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tezkor Matematika</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f0f2f5; }
+        .game-card { width: 90%; max-width: 400px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; }
+        .header { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold; color: #555; }
+        .question { font-size: 2rem; margin-bottom: 30px; font-weight: bold; color: #333; }
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn { padding: 15px; font-size: 1.2rem; border: none; border-radius: 8px; background: #007bff; color: white; cursor: pointer; transition: background 0.2s, transform 0.1s; }
+        .btn:active { transform: scale(0.98); }
+        .btn.correct { background: #008080 !important; }
+        .btn.wrong { background: #d9534f !important; }
+        #next-btn { margin-top: 20px; width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <div class="header">
+        <span>Hisob: <span id="score">0</span></span>
+        <span>Savol: <span id="q-num">1</span>/10</span>
+    </div>
+    <div class="question" id="question">?</div>
+    <div class="options">
+        <button class="btn" onclick="checkAnswer(this)">-</button>
+        <button class="btn" onclick="checkAnswer(this)">-</button>
+        <button class="btn" onclick="checkAnswer(this)">-</button>
+        <button class="btn" onclick="checkAnswer(this)">-</button>
+    </div>
+    <button id="next-btn" onclick="nextQuestion()">Keyingi savol</button>
+</div>
+
+<script>
+    let score = 0;
+    let currentQ = 1;
+    let correctAnswer;
+    let answered = false;
+    const ops = ['+', '-', '*', '/'];
+
+    function generateQuestion() {
+        answered = false;
+        document.getElementById('next-btn').style.display = 'none';
+        const op = ops[Math.floor(Math.random() * ops.length)];
+        let a = Math.floor(Math.random() * 12) + 1;
+        let b = Math.floor(Math.random() * 12) + 1;
+
+        if (op === '-') {
+            if (a < b) [a, b] = [b, a];
+            correctAnswer = a - b;
+        } else if (op === '+') {
+            correctAnswer = a + b;
+        } else if (op === '*') {
+            correctAnswer = a * b;
+        } else if (op === '/') {
+            correctAnswer = a;
+            a = b * correctAnswer;
+        }
+
+        document.getElementById('question').innerText = `${a} ${op} ${b} = ?`;
+
+        const buttons = document.querySelectorAll('.btn');
+        buttons.forEach(btn => btn.classList.remove('correct', 'wrong'));
+        
+        const correctIndex = Math.floor(Math.random() * 4);
+        buttons[correctIndex].innerText = correctAnswer;
+
+        const wrongAnswers = new Set();
+        while(wrongAnswers.size < 3) {
+            let offset = Math.floor(Math.random() * 10) - 5;
+            if (offset !== 0 && correctAnswer + offset >= 0) {
+                wrongAnswers.add(correctAnswer + offset);
+            }
+        }
+
+        let wrongIdx = 0;
+        wrongAnswers.forEach(val => {
+            if (wrongIdx === correctIndex) wrongIdx++;
+            buttons[wrongIdx].innerText = val;
+            wrongIdx++;
+        });
+    }
+
+    function checkAnswer(btn) {
+        if (answered) return;
+        answered = true;
+        const selected = parseInt(btn.innerText);
+        const buttons = document.querySelectorAll('.btn');
+
+        if (selected === correctAnswer) {
+            btn.classList.add('correct');
+            score++;
+            document.getElementById('score').innerText = score;
+        } else {
+            btn.classList.add('wrong');
+            buttons.forEach(b => {
+                if (parseInt(b.innerText) === correctAnswer) b.classList.add('correct');
+            });
+        }
+
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        if (currentQ < 10) {
+            currentQ++;
+            document.getElementById('q-num').innerText = currentQ;
+            generateQuestion();
+        } else {
+            alert(`O‘yin tugadi! To‘plagan ballingiz: ${score}/10`);
+            score = 0;
+            currentQ = 1;
+            document.getElementById('score').innerText = score;
+            document.getElementById('q-num').innerText = currentQ;
+            generateQuestion();
+        }
+    }
+
+    generateQuestion();
+</script>
+
+</body>
+</html>
